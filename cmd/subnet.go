@@ -64,14 +64,18 @@ Example: --ids subnet-1230456078901,subnet-1230456078902
 
 A CIDR matches when it is exactly the IPv4 CIDR block of the subnet. Example: --cidrs 10.0.1.0/24
 
-You can use multiple filters at same time, for example:
-	awss subnet -V vpc-1230456078901 -z a,b
+You can use multiple filters at the same time: they combine with AND.
 
 Use --all to search for all subnets without any filter.
 This flag cannot be combined with other filters.
 
 (You can use the wildcard '*' to search for all values in a filter)
 `,
+	Example: `  # The subnets of a VPC in two availability zones, fewest free IPs first
+  awss subnet --vpc-ids vpc-1234567890abcdef0 --availability-zones a,b --sort available-ips
+
+  # The subnet with exactly this CIDR block
+  awss subnet --cidrs 10.0.1.0/24`,
 	Args: cobra.NoArgs,
 	RunE: subnetRunE,
 }

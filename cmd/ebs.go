@@ -61,14 +61,21 @@ Search for EBS volumes.
 You can use multiple values for each filter, separated by comma.
 Example: --ids vol-1230456078901,vol-1230456078902
 
-You can use multiple filters at same time, for example:
-	awss ebs -s available,in-use -z a,b
+You can use multiple filters at the same time: they combine with AND.
 
 Use --all to search for all EBS volumes without any filter.
 This flag cannot be combined with other filters.
 
 (You can use the wildcard '*' to search for all values in a filter)
 `,
+	Example: `  # The volumes attached to an instance
+  awss ebs --instance-ids i-1234567890abcdef0
+
+  # Available (unattached) and in-use volumes in two availability zones
+  awss ebs --statuses available,in-use --availability-zones a,b
+
+  # Unattached volumes in every profile and region: candidates to delete
+  awss ebs --statuses available --profiles all --regions all`,
 	Args: cobra.NoArgs,
 	RunE: ebsRunE,
 }

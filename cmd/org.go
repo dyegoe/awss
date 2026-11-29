@@ -62,12 +62,19 @@ empty list.
 Organizations is a global service and one call lists the whole organization, so org takes
 exactly one profile (--profiles, or the default resolution) and ignores --regions.
 
-Filter by status with --statuses, for example:
-	awss org --statuses active,pending-closure
+Filter by status with --statuses.
 
 Account tags need one API call per account, so they are fetched only with --show-tags or
 --show-tags-keys.
 `,
+	Example: `  # Every account of the organization
+  awss org --profiles org-management
+
+  # The accounts being closed or suspended
+  awss org --profiles org-management --statuses suspended,pending-closure
+
+  # Every account, with its Owner and CostCenter tags
+  awss org --profiles org-management --show-tags-keys Owner,CostCenter`,
 	Args: cobra.NoArgs,
 	RunE: orgRunE,
 }

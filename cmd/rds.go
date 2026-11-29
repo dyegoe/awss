@@ -65,12 +65,20 @@ awss matches them on the results:
   --tags             'Key=Value1:Value2,Other=Value': every key must match, the values of one
                      key are alternatives, and values accept globs
 
-Filters combine with AND. PostgreSQL 13, for example:
-	awss rds -e postgres -V '13*'
+Filters combine with AND.
 
 Use --all to search for all DB instances without any filter. This flag cannot be combined with
 other filters.
 `,
+	Example: `  # Every PostgreSQL 13 instance, everywhere: the engine narrows the call, the version is matched
+  # on the results
+  awss rds --engines postgres --engine-versions '13*' --profiles all --regions all
+
+  # The instances of one Aurora cluster
+  awss rds --clusters my-aurora-cluster
+
+  # The identifier and endpoint of every instance, as tab-separated text
+  awss rds --all --output json | jq -r '.data[] | [.id, .endpoint] | @tsv'`,
 	Args: cobra.NoArgs,
 	RunE: rdsRunE,
 }

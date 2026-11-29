@@ -76,9 +76,21 @@ resume).
 --apply with --profiles all or --regions all needs --confirm-all too.
 Deleting waits for NAT gateways and endpoints: raise --timeout for large runs, e.g. --timeout 30m.
 `,
-	Example: `  awss cleanup default-vpc --profiles sandbox --regions all
+	Example: `  # The plan for one account, every region: what would be deleted, and what blocks
+  awss cleanup default-vpc --profiles sandbox --regions all
+
+  # Delete in one region
   awss cleanup default-vpc --profiles sandbox --regions eu-west-1 --apply
-  awss cleanup default-vpc --profiles all --regions all --apply --confirm-all --timeout 30m`,
+
+  # Delete in every region of one account: --regions all needs --confirm-all
+  awss cleanup default-vpc --profiles sandbox --regions all --apply --confirm-all --timeout 30m
+
+  # Every profile and region; deleting waits for NAT gateways and endpoints, so raise --timeout
+  awss cleanup default-vpc --profiles all --regions all --apply --confirm-all --timeout 30m
+
+  # The blocked VPCs only, as JSON
+  awss cleanup default-vpc --profiles all --regions all --output json \
+    | jq 'select(.data[0].status == "blocked")'`,
 	Args: cobra.NoArgs,
 	RunE: cleanupRunE,
 }
@@ -105,8 +117,13 @@ Statuses: deletable, denied (the role may not delete), deleted, failed.
 
 --apply with --profiles all or --regions all needs --confirm-all too.
 `,
-	Example: `  awss cleanup dhcp-options --profiles sandbox --regions all
+	Example: `  # The unused sets of one account, every region
+  awss cleanup dhcp-options --profiles sandbox --regions all
+
+  # Delete them in one region
   awss cleanup dhcp-options --profiles sandbox --regions eu-west-1 --apply
+
+  # After cleanup default-vpc: delete them in every region
   awss cleanup dhcp-options --profiles sandbox --regions all --apply --confirm-all`,
 	Args: cobra.NoArgs,
 	RunE: cleanupRunE,

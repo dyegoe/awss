@@ -69,6 +69,11 @@ members list and the other details are in --output json.
 Use --all to search for all DB clusters without any filter. This flag cannot be combined with
 other filters.
 `,
+	Example: `  # Every Aurora PostgreSQL cluster, everywhere
+  awss rds-cluster --engines aurora-postgresql --profiles all --regions all
+
+  # The Aurora MySQL 8.0 clusters named like prod-*; list their instances with awss rds --clusters
+  awss rds-cluster --names 'prod-*' --engines aurora-mysql --engine-versions '8.0.*'`,
 	Args: cobra.NoArgs,
 	RunE: rdsClusterRunE,
 }

@@ -71,13 +71,31 @@ You can use multiple values for each filter, separated by comma. Example: --name
 interfaces (primary or secondary). The range can be a subnet, a VPC CIDR block (primary or
 secondary) or any other range, larger or smaller than a subnet. Example: --cidrs 100.64.0.0/16
 
-You can use multiple filters at same time, for example:
-	awss ec2 -n '*' -t 'Key=Value1:Value2,Environment=Production' -T t2.micro,t2.small -z a,b -s running,stopped
+You can use multiple filters at the same time: they combine with AND.
 
 Use --all to search for all EC2 instances without any filter. This flag cannot be combined with other filters.
 
 (You can use the wildcard '*' to search for all values in a filter, except --cidrs)
 `,
+	Example: `  # Every instance of two profiles in three regions
+  awss ec2 --all --profiles default,dev --regions eu-central-1,us-east-1,sa-east-1
+
+  # The running web servers of production, with their Name and Environment tags
+  awss ec2 --names 'web-*' --tags Environment=prod --instance-states running \
+    --show-tags-keys Name,Environment
+
+  # Several values per filter and several filters: values are alternatives, filters combine with AND
+  awss ec2 --names '*' --tags 'Key=Value1:Value2,Environment=Production' \
+    --instance-types t2.micro,t2.small --availability-zones a,b --instance-states running,stopped
+
+  # The instance an EBS volume is attached to
+  awss ec2 --volume-ids vol-1234567890abcdef0
+
+  # The running instances with a private IP in a range: a subnet, a VPC CIDR block or any range
+  awss ec2 --cidrs 100.64.0.0/16 --instance-states running
+
+  # Every instance of every profile and region as JSON, with the run stats on stderr
+  awss ec2 --all --profiles all --regions all --output json --stats > instances.json`,
 	Args: cobra.NoArgs,
 	RunE: ec2RunE,
 }

@@ -153,13 +153,20 @@ nfg:<name>), at every edge location. One row per route destination.
 
 A route to a Transit Gateway route table (tgw) ends there: find the VPC behind it with
 awss tgw routes --route-table-ids <the Target ID> in the region of the edge.
-
-Is the data centre prefix 10.50.0.0/16 learned over Direct Connect in every segment?
-	awss cloudwan routes --profile network --cidrs 10.50.0.0/16 --target-types direct-connect-gateway
-
-Which route does traffic to 10.20.1.5 take in the prod segment at eu-west-1?
-	awss cloudwan routes --profile network --cidrs 10.20.1.5 --match longest -s prod -e eu-west-1
 `,
+	Example: `  # Is the data centre prefix 10.50.0.0/16 learned over Direct Connect, and in which segments and
+  # edges?
+  awss cloudwan routes --profile network --cidrs 10.50.0.0/16 --target-types direct-connect-gateway
+
+  # Which route does traffic to 10.20.1.5 take in the prod segment at eu-west-1?
+  awss cloudwan routes --profile network --cidrs 10.20.1.5 --match longest --segments prod \
+    --edges eu-west-1
+
+  # Every route of the prod segment, by CIDR
+  awss cloudwan routes --profile network --segments prod --sort cidr
+
+  # The blackholes of every route table
+  awss cloudwan routes --profile network --states blackhole`,
 	Args: cobra.NoArgs,
 	RunE: cloudwanRoutesRunE,
 }
@@ -183,16 +190,19 @@ A prefix in neither command was never advertised. Network function groups have n
   --communities      keep the routes that carry any of these communities, exact.
   --asns             keep the routes whose AS path has any of these AS numbers.
   --installed        keep the routes with these Installed values.
-
-What does the data centre advertise over Direct Connect to the prod segment?
-	awss cloudwan bgp --profile network -s prod --next-hop-types dx
-
-What does the data centre advertise that never reaches the prod route table?
-	awss cloudwan bgp --profile network -s prod --installed none
-
-Did the prefix 10.50.0.0/16 arrive, and with which AS path?
-	awss cloudwan bgp --profile network --cidrs 10.50.0.0/16
 `,
+	Example: `  # What does the data centre advertise over Direct Connect to the prod segment?
+  awss cloudwan bgp --profile network --segments prod --next-hop-types dx
+
+  # What does the data centre advertise that never reaches the prod route table?
+  awss cloudwan bgp --profile network --segments prod --installed none
+
+  # Did 10.50.0.0/16 arrive, and with which AS path? Then: is it installed?
+  awss cloudwan bgp --profile network --cidrs 10.50.0.0/16
+  awss cloudwan routes --profile network --cidrs 10.50.0.0/16
+
+  # The routes originated by the data centre AS 65010
+  awss cloudwan bgp --profile network --asns 65010`,
 	Args: cobra.NoArgs,
 	RunE: cloudwanBGPRunE,
 }
@@ -208,10 +218,15 @@ Connect or Transit Gateway route table is attached to which segment, at which ed
 Every filter is matched by awss on the results. --names, --segments and --edges take globs; a
 Direct Connect gateway spans several edge locations and matches when any of them does.
 The Owner column names the accounts with the accounts map of the config file or --org-profile.
-
-The Direct Connect gateways and the segments they are in:
-	awss cloudwan attachments --profile network --types direct-connect-gateway
 `,
+	Example: `  # The Direct Connect gateways, and the segments and edges they serve
+  awss cloudwan attachments --profile network --types direct-connect-gateway
+
+  # What is attached to the prod segment, with the account names of the organization
+  awss cloudwan attachments --profile network --segments prod --org-profile org-management
+
+  # The attachments waiting for acceptance, or failed
+  awss cloudwan attachments --profile network --states pending-attachment-acceptance,failed`,
 	Args: cobra.NoArgs,
 	RunE: cloudwanAttachmentsRunE,
 }

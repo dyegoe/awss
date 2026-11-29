@@ -115,20 +115,39 @@ traffic coming back from it, where to look for the return route.
   --route-table-ids, --route-table-names     pick route tables by ID, or by Name tag (globs).
   --types, --states, --attachment-types, --attachment-ids, --resource-ids   filtered by AWS.
 
-Cloud WAN routes a CIDR to a Transit Gateway route table (awss cloudwan routes, target type
-transit-gateway-route-table): which VPC holds it behind the transit gateway?
-	awss tgw routes --profile network --regions eu-central-1 --route-table-ids tgw-rtb-0123 \
-		--cidrs 10.20.1.5 --match longest
+A route of Cloud WAN to a Transit Gateway route table (awss cloudwan routes, target type
+transit-gateway-route-table) continues here: search that route table for the CIDR.
 
 Is there a return route? Search the source and the destination at once: the route traffic takes
 to each, in every route table (add --route-table-ids for the source's table and the Associated RT
 of the destination's attachment). Behind a firewall attachment, the Associated RT is the inspection
 table: follow each hop.
-	awss tgw routes --profile network --regions eu-central-1 --cidrs 10.60.3.7,10.20.1.5 --match longest
-
-The routes of every route table to one VPC:
-	awss tgw routes --profile network --resource-ids vpc-0123
 `,
+	Example: `  # Cloud WAN sends 10.20.1.5 to tgw-rtb-0123 at eu-central-1: which VPC holds it?
+  awss tgw routes --profile network --regions eu-central-1 --route-table-ids tgw-rtb-0123 \
+    --cidrs 10.20.1.5 --match longest
+
+  # The route points to an attachment whose Associated RT is tgw-rtb-0456: is there a return route
+  # to the source 10.60.3.7?
+  awss tgw routes --profile network --regions eu-central-1 --route-table-ids tgw-rtb-0456 \
+    --cidrs 10.60.3.7 --match longest
+
+  # Forward (to 10.20.1.5) and return (to 10.60.3.7) at once, in every route table
+  awss tgw routes --profile network --regions eu-central-1 --cidrs 10.60.3.7,10.20.1.5 --match longest
+
+  # Only the two tables that matter: the source's, and the Associated RT of the destination's
+  # attachment
+  awss tgw routes --profile network --regions eu-central-1 --cidrs 10.60.3.7,10.20.1.5 --match longest \
+    --route-table-ids tgw-rtb-0123,tgw-rtb-0456
+
+  # Is the data centre prefix learned over Direct Connect in every route table?
+  awss tgw routes --profile network --regions all --cidrs 10.50.0.0/16 --attachment-types dx
+
+  # Every route to one VPC
+  awss tgw routes --profile network --resource-ids vpc-0123456789abcdef0
+
+  # The blackholes of every route table
+  awss tgw routes --profile network --states blackhole`,
 	Args: cobra.NoArgs,
 	RunE: tgwRoutesRunE,
 }
@@ -163,19 +182,23 @@ one call per attachment or per route table, whichever is fewer.
                      filtered by AWS. --types takes dx for direct-connect-gateway.
   --names, --states  matched by awss; --names takes globs.
   --propagated-route-table-ids   matched by awss, in any propagation state; turns --propagations on.
-
-The attachments associated with one route table:
-	awss tgw attachments --profile network --regions eu-central-1 --associated-route-table-ids tgw-rtb-0123
-
-The attachment of a VPC, and its route table:
-	awss tgw attachments --profile network --resource-ids vpc-0123
-
-Why does tgw-rtb-0123 have a route to this VPC? The route tables its attachment propagates to:
-	awss tgw attachments --profile network --resource-ids vpc-0123 --propagations
-
-Everything that propagates to one route table:
-	awss tgw attachments --profile network --propagated-route-table-ids tgw-rtb-0123
 `,
+	Example: `  # The attachment of a VPC, and the route table it is associated with
+  awss tgw attachments --profile network --regions eu-central-1 --resource-ids vpc-0123456789abcdef0
+
+  # Everything associated with one route table
+  awss tgw attachments --profile network --regions eu-central-1 --associated-route-table-ids tgw-rtb-0123
+
+  # The peerings waiting for acceptance
+  awss tgw attachments --profile network --types peering --states pending-acceptance
+
+  # Why does a route table have, or lack, a propagated route to this VPC? The route tables its
+  # attachment propagates to
+  awss tgw attachments --profile network --regions eu-central-1 --resource-ids vpc-0123456789abcdef0 \
+    --propagations
+
+  # Everything that propagates to one route table
+  awss tgw attachments --profile network --regions eu-central-1 --propagated-route-table-ids tgw-rtb-0123`,
 	Args: cobra.NoArgs,
 	RunE: tgwAttachmentsRunE,
 }
