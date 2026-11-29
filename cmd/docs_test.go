@@ -18,6 +18,7 @@ package cmd
 
 import (
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -46,5 +47,15 @@ func TestSubcommands_readmeLinks(t *testing.T) {
 		if !strings.Contains(text, link) {
 			t.Errorf("README.md has no link %q for %s", link, c.CommandPath())
 		}
+	}
+}
+
+// TestSubcommands_readmeNoPinnedVersion checks the README install steps do not pin a release
+// (VERSION=v0.23.0): release-please does not update the README, so a pinned version goes stale with
+// the next release. The steps find the latest release instead.
+func TestSubcommands_readmeNoPinnedVersion(t *testing.T) {
+	pinned := regexp.MustCompile(`VERSION=v?\d+\.\d+`)
+	if m := pinned.FindString(readme(t)); m != "" {
+		t.Errorf("README.md pins a release with %q; find the latest release instead", m)
 	}
 }

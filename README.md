@@ -27,21 +27,26 @@ without opening the console account by account.
 ## Install
 
 Download the archive for your platform (Linux and macOS, amd64 and arm64) from the
-[releases](https://github.com/dyegoe/awss/releases) page, check it, extract it and put `awss` on
-your `PATH`. Each release has an `awss-<version>-checksums.txt` with the SHA-256 of every archive:
+[releases](https://github.com/dyegoe/awss/releases) page, check it against the release's
+checksums, and put `awss` on your `PATH`. The steps, for the latest release:
 
 ```bash
-VERSION=v0.23.0   # the release you downloaded
+# The latest release, and your platform: OS linux or darwin, ARCH amd64 or arm64
+VERSION=$(basename "$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/dyegoe/awss/releases/latest)")
+OS=linux ARCH=amd64
 
-# Linux
-sha256sum -c --ignore-missing "awss-${VERSION}-checksums.txt"
+base="https://github.com/dyegoe/awss/releases/download/${VERSION}"
+curl -fsSLO "${base}/awss-${VERSION}-${OS}-${ARCH}.tar.gz"
+curl -fsSLO "${base}/awss-${VERSION}-checksums.txt"
 
-# macOS (Apple silicon; use darwin-amd64 on Intel)
-grep "awss-${VERSION}-darwin-arm64.tar.gz" "awss-${VERSION}-checksums.txt" | shasum -a 256 -c -
+# Check the archive: it prints OK. On macOS, use shasum -a 256 -c - instead of sha256sum -c -
+grep "awss-${VERSION}-${OS}-${ARCH}.tar.gz" "awss-${VERSION}-checksums.txt" | sha256sum -c -
+
+tar -xzf "awss-${VERSION}-${OS}-${ARCH}.tar.gz" awss
+sudo mv awss /usr/local/bin/
 ```
 
-Both print `OK` for a good archive. Releases up to v0.16.0 have a `.md5` file per archive
-instead.
+Releases up to v0.16.0 have a `.md5` file per archive instead of the checksums file.
 
 Or install with Go (`awss --version` then reports `dev`):
 
