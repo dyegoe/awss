@@ -62,6 +62,10 @@ Use --all to list all buckets without any filter. This flag cannot be combined w
 
 Bucket tags need one API call per bucket, so they are fetched only with --show-tags or
 --show-tags-keys (also for JSON output).
+
+S3 has no name filter, so awss matches the names on the results. Globs are anchored: 'prod-*'
+matches prod-logs but not my-prod-logs; use --regex with prod- for a substring match. A bucket
+whose tags cannot be read still shows up, with the error listed above its table.
 `,
 	Example: `  # Buckets named like prod-* or *-logs, in every region
   awss s3 --names 'prod-*,*-logs' --regions all

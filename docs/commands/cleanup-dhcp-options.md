@@ -21,6 +21,10 @@ Statuses: deletable, denied (the role may not delete), deleted, failed.
 
 `--apply` with `--profiles` all or `--regions` all needs `--confirm-all` too.
 
+`--show-tags` adds the tags of each set; the JSON options maps each option to its values. failed shows
+the AWS error (Code: message), such as DependencyViolation if a VPC started using the set during
+the run. A set already gone counts as deleted.
+
 ## Usage
 
 ```text

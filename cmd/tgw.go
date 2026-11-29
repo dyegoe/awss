@@ -122,6 +122,20 @@ Is there a return route? Search the source and the destination at once: the rout
 to each, in every route table (add --route-table-ids for the source's table and the Associated RT
 of the destination's attachment). Behind a firewall attachment, the Associated RT is the inspection
 table: follow each hop.
+
+The Associated RT is only one hop. A Direct Connect or VPN attachment may have none: its return
+traffic follows the routes the other side advertises. Behind a Cloud WAN peering, the return path
+is in awss cloudwan routes.
+
+An account a transit gateway is shared with does not see its route tables, so its result set is
+empty. Calls: one DescribeTransitGatewayRouteTables call, then one SearchTransitGatewayRoutes call
+per route table, per CIDR and per match mode (any is three, longest is two: exact and supernet-of,
+of which awss keeps the most specific route), then one DescribeTransitGatewayAttachments call for
+the names and owners. When AWS says a route table has more routes than it returned, the result set
+reports it: narrow the search with --cidrs.
+
+--sort cidr sorts by address, and rows equal on the sort field stay in route table order: route
+table, then CIDR.
 `,
 	Example: `  # Cloud WAN sends 10.20.1.5 to tgw-rtb-0123 at eu-central-1: which VPC holds it?
   awss tgw routes --profile network --regions eu-central-1 --route-table-ids tgw-rtb-0123 \
@@ -182,6 +196,16 @@ one call per attachment or per route table, whichever is fewer.
                      filtered by AWS. --types takes dx for direct-connect-gateway.
   --names, --states  matched by awss; --names takes globs.
   --propagated-route-table-ids   matched by awss, in any propagation state; turns --propagations on.
+
+Propagated RTs shows one route table per line, as <id> (<name>), with the state added when it is
+not enabled, such as tgw-rtb-0123 (dev, disabled); the column is hidden when no attachment
+propagates. tgw routes shows an Associated RT only once associated.
+
+Unlike tgw routes, an account a transit gateway is shared with sees the attachments of its own
+resources and their Associated RT, without the route table name. Calls: one
+DescribeTransitGatewayAttachments call, then one DescribeTransitGatewayRouteTables call for the
+route table names when an attachment is associated. A failed propagation call is reported and the
+rows are kept.
 `,
 	Example: `  # The attachment of a VPC, and the route table it is associated with
   awss tgw attachments --profile network --regions eu-central-1 --resource-ids vpc-0123456789abcdef0

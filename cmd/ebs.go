@@ -67,6 +67,8 @@ Use --all to search for all EBS volumes without any filter.
 This flag cannot be combined with other filters.
 
 (You can use the wildcard '*' to search for all values in a filter)
+
+--no-instance-name skips the lookup of the attached instances' names, for faster results.
 `,
 	Example: `  # The volumes attached to an instance
   awss ebs --instance-ids i-1234567890abcdef0

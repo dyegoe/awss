@@ -34,6 +34,20 @@ to each, in every route table (add `--route-table-ids` for the source's table an
 of the destination's attachment). Behind a firewall attachment, the Associated RT is the inspection
 table: follow each hop.
 
+The Associated RT is only one hop. A Direct Connect or VPN attachment may have none: its return
+traffic follows the routes the other side advertises. Behind a Cloud WAN peering, the return path
+is in awss cloudwan routes.
+
+An account a transit gateway is shared with does not see its route tables, so its result set is
+empty. Calls: one DescribeTransitGatewayRouteTables call, then one SearchTransitGatewayRoutes call
+per route table, per CIDR and per match mode (any is three, longest is two: exact and supernet-of,
+of which awss keeps the most specific route), then one DescribeTransitGatewayAttachments call for
+the names and owners. When AWS says a route table has more routes than it returned, the result set
+reports it: narrow the search with `--cidrs`.
+
+`--sort` cidr sorts by address, and rows equal on the sort field stay in route table order: route
+table, then CIDR.
+
 ## Usage
 
 ```text

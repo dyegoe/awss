@@ -25,6 +25,14 @@ Every filter is matched by awss on the results.
 --associated-types core-network, transit-gateway or virtual-private-gateway.
 ```
 
+An association without allowed prefixes, and a gateway without associations, is one row with
+those columns empty; `--cidrs` and the association filters leave them out. The search runs in the
+region of the profile, us-east-1 when it names none. AWS lists the associations and the VIFs of
+one gateway per call, so it makes two calls per gateway.
+
+Rows equal on the sort field stay grouped by gateway and association, the prefixes in address
+order.
+
 ## Usage
 
 ```text

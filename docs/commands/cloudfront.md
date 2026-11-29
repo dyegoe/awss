@@ -28,6 +28,11 @@ Tags need one API call per distribution, so they are fetched only with `--show-t
 Use `--all` to search for all distributions without any filter. This flag cannot be combined with
 other filters.
 
+The result set shows the region global. The tag calls run only for the distributions that passed
+the other filters, paced at 5 per second (AWS does not publish this quota), and a throttled call
+is retried up to 10 times. A distribution whose tags cannot be read shows its error and does not
+match `--tags`. CloudFront returns no creation time; the JSON modified is the last change.
+
 ## Usage
 
 ```text

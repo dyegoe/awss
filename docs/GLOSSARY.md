@@ -1,6 +1,6 @@
 # Glossary
 
-The words used in the awss code, the README and the issues, in plain language. Each term has
+The words used in the awss code, the docs and the issues, in plain language. Each term has
 one meaning here. When the code or a doc uses a term in another sense, rename it or fix the
 definition, so it doesn't end up with two meanings.
 
@@ -70,7 +70,7 @@ route table at each edge.
 
 **Installed (awss cloudwan bgp).** Whether a BGP route made it into the route table: `yes` (the
 installed route points to its attachment), `no` (it points elsewhere), `none` (no route of the
-prefix is installed). See the README, Cloud WAN BGP routes.
+prefix is installed). See [`awss cloudwan bgp`](commands/cloudwan-bgp.md).
 
 **Match mode.** How a route must relate to a searched CIDR: `exact`, `subnet-of` (inside it),
 `supernet-of` (covering it), `longest` (the most specific covering route: the one traffic

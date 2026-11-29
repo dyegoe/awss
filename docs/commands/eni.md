@@ -20,6 +20,10 @@ Use `--all` to search for all ENIs without any filter. This flag cannot be combi
 
 (You can use the wildcard '\*' to search for all values in a filter)
 
+The Owner column names the account of each ENI, which tells the ENIs of other accounts apart in a
+shared VPC. The instance names of ENIs owned by another account stay empty: look them up with that
+account's profile. `--no-instance-name` skips the instance name lookup, for faster results.
+
 ## Usage
 
 ```text

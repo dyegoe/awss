@@ -25,6 +25,47 @@ A prefix in neither command was never advertised. Network function groups have n
 --installed        keep the routes with these Installed values.
 ```
 
+How Installed is decided: AWS has no installed flag on a BGP route, so awss compares two calls for
+each segment and edge location, with the same CIDR and match. ListCoreNetworkRoutingInformation
+gives the BGP routes, every path learned for a prefix: these are the rows. GetNetworkRoutes gives
+the routes installed in the route table, as cloudwan routes shows them. For example,
+10.120.0.0/16 learned over two Direct Connect attachments A and B and installed through A: the
+path through A is yes, the path through B is no.
+
+```text
+Attachments, not paths   AWS names only the attachment of an installed route, so every path
+                         through it (two VPN tunnels, two Connect peers, two AS paths over one
+                         Direct Connect gateway) is yes: awss does not guess the BGP winner.
+Any installed route      the type and state of the installed route are not checked: a static
+                         route to the attachment of a BGP path makes that path yes.
+ECMP                     an installed route with several attachments makes the path through
+                         each of them yes.
+Exact prefix             a BGP prefix covered only by a shorter installed route (a summary
+                         10.0.0.0/8), or installed only through a prefix list route, is none.
+                         With --match longest, the most specific BGP prefix can be none while
+                         traffic takes a shorter route: cloudwan routes --match longest shows it.
+No attachment            an installed route of the prefix that points to no attachment, such as
+                         a static blackhole, makes every path of the prefix no.
+Every next hop counts    --next-hop-types filters the rows, not the installed routes: a prefix
+                         installed through a VPC makes a Direct Connect path of it no.
+```
+
+When GetNetworkRoutes fails, the BGP routes of that segment and edge are not shown, and the error
+is in the result set.
+
+Every candidate path is a row, so a prefix advertised over several attachments has one row per
+path, and a segment can have many more rows here than in cloudwan routes. VPC routes have no AS
+path, local preference or MED. Narrow it with `--cidrs`, `--next-hop-types` or `--asns`.
+
+Calls: one ListCoreNetworkRoutingInformation call per segment, edge location, CIDR and match mode,
+at most 5 at once, and one GetNetworkRoutes call with the same match (skipped when there is no BGP
+route). longest reads every route of the segment and awss picks the most specific one.
+`--next-hop-types`, `--communities`, `--asns` and `--installed` are filtered by awss. Run it with the
+network account profile, as cloudwan routes.
+
+`--sort` installed sorts yes, no, then none. Rows equal on the sort field stay in route table
+order: segment, edge, prefix by address, the installed path first.
+
 ## Usage
 
 ```text

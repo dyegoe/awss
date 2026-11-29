@@ -23,6 +23,11 @@ members list and the other details are in `--output` json.
 Use `--all` to search for all DB clusters without any filter. This flag cannot be combined with
 other filters.
 
+The tags come with the listing: `--show-tags` costs no extra call. The VPC comes from the cluster's
+DB subnet group: one paginated DescribeDBSubnetGroups call per profile and region, only when
+clusters were found. If that call fails, the clusters are still listed, with the error and an
+empty VPC.
+
 ## Usage
 
 ```text

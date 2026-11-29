@@ -23,6 +23,16 @@ one call per attachment or per route table, whichever is fewer.
 --propagated-route-table-ids   matched by awss, in any propagation state; turns --propagations on.
 ```
 
+Propagated RTs shows one route table per line, as \<id\> (\<name\>), with the state added when it is
+not enabled, such as tgw-rtb-0123 (dev, disabled); the column is hidden when no attachment
+propagates. tgw routes shows an Associated RT only once associated.
+
+Unlike tgw routes, an account a transit gateway is shared with sees the attachments of its own
+resources and their Associated RT, without the route table name. Calls: one
+DescribeTransitGatewayAttachments call, then one DescribeTransitGatewayRouteTables call for the
+route table names when an attachment is associated. A failed propagation call is reported and the
+rows are kept.
+
 ## Usage
 
 ```text

@@ -45,7 +45,7 @@ named next to it.
 | `cloudwan attachments` | `networkmanager:ListCoreNetworks`, `networkmanager:ListAttachments` |
 | `dx gateways` | `directconnect:DescribeDirectConnectGateways`, `directconnect:DescribeDirectConnectGatewayAssociations`, `directconnect:DescribeDirectConnectGatewayAttachments` |
 | `tgw routes` | `ec2:DescribeTransitGatewayRouteTables`, `ec2:SearchTransitGatewayRoutes`, `ec2:DescribeTransitGatewayAttachments` |
-| `tgw attachments` | `ec2:DescribeTransitGatewayAttachments`; `ec2:GetTransitGatewayAttachmentPropagations` or `ec2:GetTransitGatewayRouteTablePropagations` with `--propagations` |
+| `tgw attachments` | `ec2:DescribeTransitGatewayAttachments`, `ec2:DescribeTransitGatewayRouteTables` (route table names); `ec2:GetTransitGatewayAttachmentPropagations` or `ec2:GetTransitGatewayRouteTablePropagations` with `--propagations` |
 | `--org-profile` (any command) | `organizations:ListAccounts`, for the profile it names |
 
 A policy for every search command:

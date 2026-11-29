@@ -153,6 +153,27 @@ nfg:<name>), at every edge location. One row per route destination.
 
 A route to a Transit Gateway route table (tgw) ends there: find the VPC behind it with
 awss tgw routes --route-table-ids <the Target ID> in the region of the edge.
+
+Target Segment is the segment of the attachment the route points to: for a route shared from
+another segment, the segment it came from, such as a Direct Connect route in dev whose gateway is
+in sharedsvc. AWS returns only the attachment, type and resource of a route destination, so the
+attachment name, segment, owner and edges come from the attachments of the core network.
+
+It shows the routes Cloud WAN installed, after its routing policies. A prefix the data centre
+advertised but a policy dropped is not there: look for it with awss cloudwan bgp.
+
+Run it with a profile of the account that owns the core network, usually the network account: an
+account the core network is shared with gets AccessDenied, once per core network. The result set
+shows the region global.
+
+Calls: one GetNetworkRoutes call per route table (each segment and each network function group, at
+each edge location), per CIDR and per match mode (any is three), at most 5 at once. AWS has no
+call that reads several route tables, and does not document how several match fields of one call
+combine, so awss sends one each. --segments, --edges and --match cut the calls. --types and
+--states are filtered by AWS, --target-types by awss.
+
+--sort cidr sorts by address (10.2.0.0/16 before 10.100.0.0/16, a supernet before its subnets),
+and rows equal on the sort field stay in route table order: segment, edge, CIDR.
 `,
 	Example: `  # Is the data centre prefix 10.50.0.0/16 learned over Direct Connect, and in which segments and
   # edges?
@@ -190,6 +211,43 @@ A prefix in neither command was never advertised. Network function groups have n
   --communities      keep the routes that carry any of these communities, exact.
   --asns             keep the routes whose AS path has any of these AS numbers.
   --installed        keep the routes with these Installed values.
+
+How Installed is decided: AWS has no installed flag on a BGP route, so awss compares two calls for
+each segment and edge location, with the same CIDR and match. ListCoreNetworkRoutingInformation
+gives the BGP routes, every path learned for a prefix: these are the rows. GetNetworkRoutes gives
+the routes installed in the route table, as cloudwan routes shows them. For example,
+10.120.0.0/16 learned over two Direct Connect attachments A and B and installed through A: the
+path through A is yes, the path through B is no.
+  Attachments, not paths   AWS names only the attachment of an installed route, so every path
+                           through it (two VPN tunnels, two Connect peers, two AS paths over one
+                           Direct Connect gateway) is yes: awss does not guess the BGP winner.
+  Any installed route      the type and state of the installed route are not checked: a static
+                           route to the attachment of a BGP path makes that path yes.
+  ECMP                     an installed route with several attachments makes the path through
+                           each of them yes.
+  Exact prefix             a BGP prefix covered only by a shorter installed route (a summary
+                           10.0.0.0/8), or installed only through a prefix list route, is none.
+                           With --match longest, the most specific BGP prefix can be none while
+                           traffic takes a shorter route: cloudwan routes --match longest shows it.
+  No attachment            an installed route of the prefix that points to no attachment, such as
+                           a static blackhole, makes every path of the prefix no.
+  Every next hop counts    --next-hop-types filters the rows, not the installed routes: a prefix
+                           installed through a VPC makes a Direct Connect path of it no.
+When GetNetworkRoutes fails, the BGP routes of that segment and edge are not shown, and the error
+is in the result set.
+
+Every candidate path is a row, so a prefix advertised over several attachments has one row per
+path, and a segment can have many more rows here than in cloudwan routes. VPC routes have no AS
+path, local preference or MED. Narrow it with --cidrs, --next-hop-types or --asns.
+
+Calls: one ListCoreNetworkRoutingInformation call per segment, edge location, CIDR and match mode,
+at most 5 at once, and one GetNetworkRoutes call with the same match (skipped when there is no BGP
+route). longest reads every route of the segment and awss picks the most specific one.
+--next-hop-types, --communities, --asns and --installed are filtered by awss. Run it with the
+network account profile, as cloudwan routes.
+
+--sort installed sorts yes, no, then none. Rows equal on the sort field stay in route table
+order: segment, edge, prefix by address, the installed path first.
 `,
 	Example: `  # What does the data centre advertise over Direct Connect to the prod segment?
   awss cloudwan bgp --profile network --segments prod --next-hop-types dx
@@ -218,6 +276,10 @@ Connect or Transit Gateway route table is attached to which segment, at which ed
 Every filter is matched by awss on the results. --names, --segments and --edges take globs; a
 Direct Connect gateway spans several edge locations and matches when any of them does.
 The Owner column names the accounts with the accounts map of the config file or --org-profile.
+
+ListAttachments filters on one value at most, so awss lists every attachment of the core network
+and matches the filters on the results; they combine with AND. Resource is the ID of the attached
+resource, from its ARN. Run it with the network account profile, as cloudwan routes.
 `,
 	Example: `  # The Direct Connect gateways, and the segments and edges they serve
   awss cloudwan attachments --profile network --types direct-connect-gateway

@@ -162,7 +162,7 @@ reviewer and the author own it. **SHOULD** rules may be broken with a reason in 
 | A pull request title follows Conventional Commits: the squash merge makes it the commit on `main`. | `cz check` (CI `PR title`) |
 | Pull requests are squash-merged; agents open them and never merge. | repository settings, review |
 | A change to authentication, profiles or shared VPCs carries the exact `awss` commands for the real AWS check in its pull request (see Changes that need a real AWS check). | review |
-| A new flag, command, sort field or config key appears in `README.md`. | tests for commands, flags and sort fields (`cmd/docs_test.go`); review for config keys |
+| A new command has a line, with a link to its page, in the Commands table of `README.md`; a new config key appears in `docs/configuration.md`. Flags and sort fields are on the generated pages. | test for commands (`TestSubcommands_readmeLinks`); review for config keys |
 | Every package appears in the package layout above and in `docs/ARCHITECTURE.md`. | `internal/doclist` (`TestCheck_repository`) |
 | A change that moves, adds or removes a piece of the map updates `docs/ARCHITECTURE.md` in the same pull request. | review |
 | A pull request that introduces an AWS or project term (in code, `README.md` or the docs) defines it in `docs/GLOSSARY.md`, with one meaning per term. | review |
@@ -206,8 +206,9 @@ pull request that closes it (`Closes #N`); never commit straight to `main`. Hist
   GoReleaser version is pinned in both workflows. Try it locally with
   `goreleaser release --snapshot --clean`.
 - Before the maintainer merges the release-please PR, an agent runs a drift audit: it reads the
-  changes since the last release against `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`,
-  `docs/GLOSSARY.md` and the code comments they touch, and opens one issue per statement that is
+  changes since the last release against `README.md`, `AGENTS.md`, `docs/configuration.md`,
+  `docs/usage.md`, `docs/ARCHITECTURE.md`, `docs/GLOSSARY.md`, the help text of the commands and
+  the code comments they touch, and opens one issue per statement that is
   no longer true. The tests catch the lists (commands, flags, sort fields, packages); this audit
   is for the sentences. It is done by hand for now; it is automated only once it proves it finds
   real drift.
@@ -272,9 +273,11 @@ When adding a new AWS resource type (e.g. `search/sg/` for Security Groups):
    Add it to the `subcommands` list in `cmd/root.go`; nothing else names the command.
 4. Write tests covering: filter building, result parsing, sort validation, edge cases (nil fields, empty results).
    The `cmd` tests check every subcommand's engine on their own (`TestSubcommands_*`).
-5. Update `README.md` with the new subcommand, its filters, sort fields, and any additional flags,
-   and add the package to the package layout above and to `docs/ARCHITECTURE.md` (both checked by
-   tests).
+5. Add the command to the Commands table of `README.md`, with a link to its page in
+   `docs/commands/` (checked by a test); its flags, sort fields and Fields are on that generated
+   page. Add its config keys to `docs/configuration.md` and its IAM actions to the permissions
+   table there. Add the package to the package layout above and to `docs/ARCHITECTURE.md` (both
+   checked by tests).
 
 ---
 
