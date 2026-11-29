@@ -270,7 +270,7 @@ When adding a new AWS resource type (e.g. `search/sg/` for Security Groups):
    its `<resource>Engine` (a `search.Engine`: `New`, `SortFields`, `SortFieldNames`, and
    `AccountNames: true` when the rows have an Owner column), and one `<resource>Subcommand` that
    ties them together: the cobra command, the engine, the values of its fixed-list flags, and its
-   `InitFlags`/`InitViper`.
+   `initFlags`/`initViper` functions (`<resource>InitFlags`, `<resource>InitViper`).
    Give the command at least 2 worked examples in its `Example` field, each after a `#` comment with
    the question it answers (see `cmd/tgw.go`); keep them out of `Long`. Run `go generate ./cmd` to write
    its page in `docs/commands/`.
