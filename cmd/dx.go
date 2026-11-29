@@ -83,13 +83,15 @@ Every filter is matched by awss on the results.
                        subnet-of    allowed prefixes inside the CIDR
                        supernet-of  allowed prefixes covering the CIDR: those that carry it
   --associated-types core-network, transit-gateway or virtual-private-gateway.
-
-Is 10.20.1.5 advertised to the data centres, and by which gateway and association?
-	awss dx gateways --profile network --cidrs 10.20.1.5 --match supernet-of
-
-The gateways attached to Cloud WAN, and their VIFs:
-	awss dx gateways --profile network --associated-types core-network
 `,
+	Example: `  # Is 10.20.1.5 advertised to the data centres, and by which gateway and association?
+  awss dx gateways --profile network --cidrs 10.20.1.5 --match supernet-of
+
+  # The gateways attached to Cloud WAN, and their VIFs
+  awss dx gateways --profile network --associated-types core-network
+
+  # Everything one transit gateway advertises over Direct Connect, in address order
+  awss dx gateways --profile network --associated-ids tgw-0123456789abcdef0 --sort prefix`,
 	Args: cobra.NoArgs,
 	RunE: dxGatewaysRunE,
 }

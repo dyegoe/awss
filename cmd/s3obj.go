@@ -65,16 +65,21 @@ bucket's region. When the patterns match more than --max-buckets buckets (defaul
 region, that region scans nothing and reports it: narrow the patterns or raise the limit. There
 is no --all: scanning every bucket is an inventory job (S3 Inventory with Athena).
 
-Search keys by glob pattern ('*' matches anything, including '/', '?' one character):
-	awss s3obj -b my-bucket -K 'logs/2024/*.gz'
-
-Use --regex to treat the patterns as Go regular expressions instead. It is a switch, the
-patterns still go in --keys:
-	awss s3obj -b my-bucket -K '^logs/2024-0[1-3]/.*\.gz$' --regex
+Search keys by glob pattern ('*' matches anything, including '/', '?' one character). Use
+--regex to treat the patterns as Go regular expressions instead. It is a switch, the patterns
+still go in --keys.
 
 Without --keys every key of the bucket is listed. Scanning stops after --max-keys keys per
 bucket (default 10000) and reports it; refine the pattern or raise the limit.
 `,
+	Example: `  # The gzipped logs of 2024 in a bucket
+  awss s3obj --buckets my-bucket --keys 'logs/2024/*.gz'
+
+  # The gzipped logs of January 2024, biggest first, wherever the bucket lives
+  awss s3obj --buckets my-logs --keys 'logs/2024-01/*.gz' --sort size --regions all
+
+  # The gzipped logs of the first quarter of 2024, as a regular expression
+  awss s3obj --buckets my-bucket --keys '^logs/2024-0[1-3]/.*\.gz$' --regex`,
 	Args: cobra.NoArgs,
 	RunE: s3objRunE,
 }

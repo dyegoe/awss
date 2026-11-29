@@ -66,8 +66,7 @@ AWS cannot filter distributions, so awss matches every filter on the results:
   --tags     'Key=Value1:Value2,Other=Value': every key must match, the values of one key are
              alternatives, and values accept globs
 
-Filters combine with AND. The distribution that serves www.example.com, for example:
-	awss cloudfront -d www.example.com --profiles all
+Filters combine with AND.
 
 Tags need one API call per distribution, so they are fetched only with --show-tags,
 --show-tags-keys or --tags.
@@ -75,6 +74,14 @@ Tags need one API call per distribution, so they are fetched only with --show-ta
 Use --all to search for all distributions without any filter. This flag cannot be combined with
 other filters.
 `,
+	Example: `  # Which distribution serves www.example.com, in any account?
+  awss cloudfront --domains www.example.com --profiles all
+
+  # Every distribution in front of an S3 bucket
+  awss cloudfront --origins '*.s3.amazonaws.com' --profiles all
+
+  # The production distributions, with their tags
+  awss cloudfront --tags Env=prod --show-tags`,
 	Args: cobra.NoArgs,
 	RunE: cloudfrontRunE,
 }

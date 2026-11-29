@@ -141,6 +141,7 @@ reviewer and the author own it. **SHOULD** rules may be broken with a reason in 
 | Rule | Enforced by |
 |---|---|
 | Every row field has a doc comment, and `cmd/fielddocs_gen.go` is what `go generate ./cmd` writes now. | tests (`TestFieldsHelp` in `cmd`, `TestGenerate_repository` in `internal/fielddoc`) |
+| Every runnable command has at least 2 worked examples of itself in its `Example` field, each after a `#` comment that says what it answers; `Long` holds none; every example's flags exist. | tests (`TestSubcommands_examples*` in `cmd/examples_test.go`) |
 | Every package has tests and covers at least 80% of its statements. | `make test` (`scripts/coverage.awk`) |
 | Tests pass with the race detector, in any order, and when run twice. | `make test` (`-race -count=2 -shuffle=on`) |
 | Tests follow the naming and structure convention of Testing conventions. | `internal/testconv`, `thelper` |
@@ -260,6 +261,8 @@ When adding a new AWS resource type (e.g. `search/sg/` for Security Groups):
    `AccountNames: true` when the rows have an Owner column), and one `<resource>Subcommand` that
    ties them together: the cobra command, the engine, the values of its fixed-list flags, and its
    `InitFlags`/`InitViper`.
+   Give the command at least 2 worked examples in its `Example` field, each after a `#` comment with
+   the question it answers (see `cmd/tgw.go`); keep them out of `Long`.
    Add it to the `subcommands` list in `cmd/root.go`; nothing else names the command.
 4. Write tests covering: filter building, result parsing, sort validation, edge cases (nil fields, empty results).
    The `cmd` tests check every subcommand's engine on their own (`TestSubcommands_*`).
