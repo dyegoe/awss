@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [0.24.1](https://github.com/dyegoe/awss/compare/v0.24.0...v0.24.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* find the latest release in the README install steps ([#300](https://github.com/dyegoe/awss/issues/300)) ([#301](https://github.com/dyegoe/awss/issues/301)) ([161c6d5](https://github.com/dyegoe/awss/commit/161c6d5620bee463a03c666ad6d5346e9596d2c7))
+
 ## [0.24.0](https://github.com/dyegoe/awss/compare/v0.23.0...v0.24.0) (2026-11-29)
 
 
