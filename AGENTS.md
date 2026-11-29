@@ -35,6 +35,8 @@ main.go              — entry point, delegates to cmd.Execute()
 cmd/                 — Cobra CLI commands: root (global flags, subcommands, runSearch/cmdSpec) + one file per
                        resource, which declares its subcommand: the command, its search.Engine, its flags;
                        skill.go + skill.md: awss skill, the agent skill (guide embedded, command list generated)
+                       docs.go: the command reference in docs/commands/ (go generate ./cmd);
+                       help.go + fields.go: the --help template and Fields section
 search/              — the search runner: Engine, Options and the parallel profiles × regions fan-out
 search/ec2/          — EC2-specific search logic and result type
 search/eni/          — ENI-specific search logic and result type
@@ -268,7 +270,7 @@ When adding a new AWS resource type (e.g. `search/sg/` for Security Groups):
    its `<resource>Engine` (a `search.Engine`: `New`, `SortFields`, `SortFieldNames`, and
    `AccountNames: true` when the rows have an Owner column), and one `<resource>Subcommand` that
    ties them together: the cobra command, the engine, the values of its fixed-list flags, and its
-   `InitFlags`/`InitViper`.
+   `initFlags`/`initViper` functions (`<resource>InitFlags`, `<resource>InitViper`).
    Give the command at least 2 worked examples in its `Example` field, each after a `#` comment with
    the question it answers (see `cmd/tgw.go`); keep them out of `Long`. Run `go generate ./cmd` to write
    its page in `docs/commands/`.
