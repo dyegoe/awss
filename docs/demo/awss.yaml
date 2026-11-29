@@ -1,0 +1,8 @@
+# The awss config of the demo (see README.md): the fake accounts of aws-config, by name.
+all-profiles: [dev, prod, network]
+all-regions: [eu-west-1, us-east-1]
+regions: [eu-west-1]
+accounts:
+  "111111111111": dev
+  "222222222222": prod
+  "333333333333": network
