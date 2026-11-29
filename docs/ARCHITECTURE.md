@@ -95,8 +95,9 @@ every command and flag the guide names exists. The flags and fields stay in `--h
 skill tells the LLM to read.
 
 **Global services.** Organizations, CloudFront, Network Manager (Cloud WAN) and Direct Connect
-gateways are global. Their commands set one region, the engine's `Region`, so the fan-out runs
-once per profile.
+gateways are global. Their commands set one region, the `Region` constant of their search
+package (`global`), so the fan-out runs once per profile. Direct Connect still calls AWS in the
+profile's region, or us-east-1 when the profile names none (`search/dxgw/client.go`).
 
 **Why the cleanup commands use the search runner.** `cleanup default-vpc` and
 `cleanup dhcp-options` declare a `search.Engine` like the searches and run through
