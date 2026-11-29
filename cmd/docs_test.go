@@ -23,7 +23,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
@@ -35,20 +34,6 @@ func readme(t *testing.T) string {
 		t.Fatalf("reading README.md: %v", err)
 	}
 	return string(b)
-}
-
-// documentedCommands returns every user-facing command under cmd, depth first: the built-in help
-// and completion commands and hidden commands are left out.
-func documentedCommands(cmd *cobra.Command) []*cobra.Command {
-	var cmds []*cobra.Command
-	for _, c := range cmd.Commands() {
-		if c.Hidden || c.Name() == "help" || c.Name() == "completion" {
-			continue
-		}
-		cmds = append(cmds, c)
-		cmds = append(cmds, documentedCommands(c)...)
-	}
-	return cmds
 }
 
 // TestSubcommands_readmeCommandsAndFlags checks README.md names every command as "awss <command>" and every
@@ -64,7 +49,7 @@ func TestSubcommands_readmeCommandsAndFlags(t *testing.T) {
 		})
 	}
 	checkFlags("global", rootCmd.PersistentFlags())
-	for _, c := range documentedCommands(rootCmd) {
+	for _, c := range docCommands(rootCmd) {
 		path := c.CommandPath()
 		if !strings.Contains(text, path) {
 			t.Errorf("README.md does not mention %q", path)

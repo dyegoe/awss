@@ -16,7 +16,9 @@ limitations under the License.
 
 package cmd
 
+// The field docs first: the command reference (cmd/docs.go) shows them.
 //go:generate go run ../internal/fielddoc
+//go:generate go run ../internal/cmddoc -out ../docs/commands
 
 import (
 	"fmt"
