@@ -66,6 +66,17 @@ Filter by status with --statuses.
 
 Account tags need one API call per account, so they are fetched only with --show-tags or
 --show-tags-keys.
+
+--statuses takes any case (PENDING_CLOSURE works too), and awss matches it after the listing:
+ListAccounts has no filter. Several profiles, or --profiles all with more than one, is an error
+before any call. The result set shows the region global.
+
+A profile without the permission prints the AccessDeniedException (or
+AWSOrganizationsNotInUseException) in its result set. There is no batch call for tags: AWS allows
+10 ListTagsForResource calls per second per account and 12 for the whole organization, shared with
+every other caller, so awss paces them at 5 per second (about 30 seconds for 150 accounts) and
+retries a throttled call up to 10 times. An account whose tags still cannot be read shows its
+error and no tags.
 `,
 	Example: `  # Every account of the organization
   awss org --profiles org-management

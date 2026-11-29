@@ -22,6 +22,8 @@ This flag cannot be combined with other filters.
 
 (You can use the wildcard '\*' to search for all values in a filter)
 
+`--no-instance-name` skips the lookup of the attached instances' names, for faster results.
+
 ## Usage
 
 ```text

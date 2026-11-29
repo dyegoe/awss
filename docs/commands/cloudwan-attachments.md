@@ -11,6 +11,10 @@ Every filter is matched by awss on the results. `--names`, `--segments` and `--e
 Direct Connect gateway spans several edge locations and matches when any of them does.
 The Owner column names the accounts with the accounts map of the config file or `--org-profile`.
 
+ListAttachments filters on one value at most, so awss lists every attachment of the core network
+and matches the filters on the results; they combine with AND. Resource is the ID of the attached
+resource, from its ARN. Run it with the network account profile, as cloudwan routes.
+
 ## Usage
 
 ```text

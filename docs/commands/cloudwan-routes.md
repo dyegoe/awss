@@ -29,6 +29,27 @@ nfg:\<name\>), at every edge location. One row per route destination.
 A route to a Transit Gateway route table (tgw) ends there: find the VPC behind it with
 awss tgw routes `--route-table-ids` \<the Target ID\> in the region of the edge.
 
+Target Segment is the segment of the attachment the route points to: for a route shared from
+another segment, the segment it came from, such as a Direct Connect route in dev whose gateway is
+in sharedsvc. AWS returns only the attachment, type and resource of a route destination, so the
+attachment name, segment, owner and edges come from the attachments of the core network.
+
+It shows the routes Cloud WAN installed, after its routing policies. A prefix the data centre
+advertised but a policy dropped is not there: look for it with awss cloudwan bgp.
+
+Run it with a profile of the account that owns the core network, usually the network account: an
+account the core network is shared with gets AccessDenied, once per core network. The result set
+shows the region global.
+
+Calls: one GetNetworkRoutes call per route table (each segment and each network function group, at
+each edge location), per CIDR and per match mode (any is three), at most 5 at once. AWS has no
+call that reads several route tables, and does not document how several match fields of one call
+combine, so awss sends one each. `--segments`, `--edges` and `--match` cut the calls. `--types` and
+`--states` are filtered by AWS, `--target-types` by awss.
+
+`--sort` cidr sorts by address (10.2.0.0/16 before 10.100.0.0/16, a supernet before its subnets),
+and rows equal on the sort field stay in route table order: segment, edge, CIDR.
+
 ## Usage
 
 ```text

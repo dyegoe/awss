@@ -24,6 +24,39 @@ resume).
 `--apply` with `--profiles` all or `--regions` all needs `--confirm-all` too.
 Deleting waits for NAT gateways and endpoints: raise `--timeout` for large runs, e.g. `--timeout` 30m.
 
+The rule: what exists only because of the VPC is deleted; anything that runs or holds data blocks;
+for what lives outside the VPC, only its link to the VPC is removed. In detail:
+
+```text
+NAT gateways        deleted, then their Elastic IPs are released. An IP AWS manages (a NAT
+                    gateway created without an Elastic IP) is not: AWS frees it with the
+                    gateway, and the plan says managed by AWS.
+Peering             deleted; a request the VPC was asked to accept is rejected. Routes to it on
+                    the other side stop working.
+Security groups     all but the default one; the rules that reference them are revoked first.
+Route tables, ACLs  all but the main route table and the default network ACL.
+Internet gateways   detached, then deleted.
+```
+
+Also blocking: a detached ENI managed by AWS (Lambda leftovers: AWS removes it by itself, retry
+later), and a VPC owned by another account, which is never touched.
+
+Each profile and region with a default VPC prints one row: VPC ID, CIDR, status and details.
+blocked names every blocker, such as EC2 instance i-0abc (eni-1) or RDSNetworkInterface (eni-2).
+denied means a DryRun of ec2:DeleteVpc says the role may not delete VPCs. A failed row shows the
+step and the AWS error (Code: message) on two lines; `--output` json has the full error, with its
+request ID.
+
+A run that stops partway (an error, the timeout, an instance launched during the run) leaves what
+it deleted deleted. Run it again: it starts from what is left, and a resource already gone counts
+as done. That includes the Elastic IP of a NAT gateway a previous run deleted: AWS lists a deleted
+NAT gateway for about an hour, and the IP is released if it still exists, is managed by the account
+and is associated with nothing else; a release AWS refuses because the deleted gateway still holds
+the IP is tried again. A deleted default VPC can be recreated with aws ec2 create-default-vpc.
+
+`--confirm-all` goes only with `--apply`, and only when the profiles or regions are all, also when the
+config file sets them. Both flags are command-line only: the config file cannot turn deleting on.
+
 ## Usage
 
 ```text

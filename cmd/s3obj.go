@@ -71,6 +71,10 @@ still go in --keys.
 
 Without --keys every key of the bucket is listed. Scanning stops after --max-keys keys per
 bucket (default 10000) and reports it; refine the pattern or raise the limit.
+
+With one key pattern, its literal prefix (logs/2024/ in 'logs/2024/*.gz') is sent to S3, so only
+that part of the bucket is listed. Bucket patterns are always globs: --regex applies to --keys
+only. Each bucket costs up to --max-keys / 1000 calls.
 `,
 	Example: `  # The gzipped logs of 2024 in a bucket
   awss s3obj --buckets my-bucket --keys 'logs/2024/*.gz'

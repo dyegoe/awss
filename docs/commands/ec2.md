@@ -24,6 +24,20 @@ Use `--all` to search for all EC2 instances without any filter. This flag cannot
 
 (You can use the wildcard '\*' to search for all values in a filter, except `--cidrs`)
 
+`--cidrs` also counts the secondary IPs of an interface; it takes no wildcard and no IPv6. In a VPC
+with the CIDR blocks 10.121.224.0/20 and 100.64.0.0/16, `--cidrs` 100.64.0.0/16 returns only the
+instances with an interface in the 100.64.0.0/16 subnets, not every instance of the VPC. The
+Private IP column still shows the primary interface's address; the ENIs column lists every one.
+Per profile and region, awss lists the subnets that overlap the range, searches the instances
+with an interface in them (in their VPCs instead when more than 200 subnets overlap), then keeps
+the instances with a private IP inside the range. If no subnet overlaps, the region reports an
+error and returns no instance.
+
+The output also lists the EBS volumes attached to each instance. EC2 has no creation time, so the
+JSON created is an estimate: the attach time of the primary network interface, attached at launch
+and never detached, else the attach time of the root volume, which changes if the root volume is
+replaced. launched is the last start: it changes on every stop and start.
+
 ## Usage
 
 ```text
