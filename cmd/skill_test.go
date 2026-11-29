@@ -44,7 +44,7 @@ func TestSkillText(t *testing.T) {
 	if !regexp.MustCompile(`(?m)^description: \S`).MatchString(front) {
 		t.Errorf("skill front matter = %q, want a description", front)
 	}
-	for _, c := range documentedCommands(rootCmd) {
+	for _, c := range docCommands(rootCmd) {
 		listed := strings.Contains(got, "- `"+c.CommandPath()+"`: ")
 		if c.Runnable() && c.Name() != skillUse && !listed {
 			t.Errorf("skillText() does not list %s", c.CommandPath())

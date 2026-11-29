@@ -98,7 +98,7 @@ func isCommandOf(line string, c *cobra.Command) bool {
 // of itself in its Example field, each after a comment.
 func TestSubcommands_examples(t *testing.T) {
 	resetCLI(t, nil)
-	for _, c := range documentedCommands(rootCmd) {
+	for _, c := range docCommands(rootCmd) {
 		if !c.Runnable() {
 			continue
 		}
@@ -124,7 +124,7 @@ func TestSubcommands_examples(t *testing.T) {
 func TestSubcommands_examplesNotInLong(t *testing.T) {
 	resetCLI(t, nil)
 	indented := regexp.MustCompile(`(?m)^[ \t]+awss `)
-	for _, c := range append(documentedCommands(rootCmd), rootCmd) {
+	for _, c := range append(docCommands(rootCmd), rootCmd) {
 		if m := indented.FindString(c.Long); m != "" {
 			t.Errorf("%s has an indented awss command in Long; move it to Example", c.CommandPath())
 		}
@@ -135,7 +135,7 @@ func TestSubcommands_examplesNotInLong(t *testing.T) {
 // example cannot name a renamed or removed flag.
 func TestSubcommands_examplesParse(t *testing.T) {
 	resetCLI(t, nil)
-	for _, c := range documentedCommands(rootCmd) {
+	for _, c := range docCommands(rootCmd) {
 		for _, line := range exampleCommands(t, c.Example) {
 			words := shellWords(line)
 			if len(words) == 0 || words[0] != "awss" {

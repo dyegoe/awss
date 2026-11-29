@@ -67,6 +67,9 @@ internal/nesting/    — checks the nesting depth of every function (run by its 
 internal/doclist/    — checks this layout and docs/ARCHITECTURE.md list every package (run by its own test)
 internal/fielddoc/   — go generate ./cmd: copies the doc comments of the row fields into cmd/fielddocs_gen.go,
                        for the Fields section of --help (its test fails when the file is stale)
+internal/cmddoc/     — go generate ./cmd, after fielddoc: writes docs/commands/, the command reference (cmd.WriteDocs
+                       in cmd/docs.go): one Markdown page per command from its --help text, an index and the global
+                       flags (a cmd test fails when a page is stale)
 scripts/             — coverage.awk: the per-package coverage and test-file check of make test
 common/              — shared: Results interface, BaseResults and RowSet (results.go), AWS helpers, filter builders,
                        output formatting, reflection row helpers and Version sorting (rows.go), Matcher
@@ -80,7 +83,8 @@ its name), to keep wide tables inside the terminal.
 A field with `hide:"empty"` as well as `header` has its column hidden when it is empty in every row: an opt-in
 column, such as one a flag fills, takes no width without the flag.
 The same tags, with the first sentence of each field's doc comment, make the Fields section at the end of every
-command's `--help`. After changing a row field or its comment, run `go generate ./cmd`.
+command's `--help`. After changing a row field or its comment, or a command's text, examples or flags, run `go generate ./cmd`: it also
+writes the command reference in `docs/commands/`.
 
 ---
 
@@ -141,6 +145,7 @@ reviewer and the author own it. **SHOULD** rules may be broken with a reason in 
 | Rule | Enforced by |
 |---|---|
 | Every row field has a doc comment, and `cmd/fielddocs_gen.go` is what `go generate ./cmd` writes now. | tests (`TestFieldsHelp` in `cmd`, `TestGenerate_repository` in `internal/fielddoc`) |
+| `docs/commands/` is what `go generate ./cmd` writes now: never edit a page by hand. | test (`TestWriteDocs_repository` in `cmd`) |
 | Every runnable command has at least 2 worked examples of itself in its `Example` field, each after a `#` comment that says what it answers; `Long` holds none; every example's flags exist. | tests (`TestSubcommands_examples*` in `cmd/examples_test.go`) |
 | Every package has tests and covers at least 80% of its statements. | `make test` (`scripts/coverage.awk`) |
 | Tests pass with the race detector, in any order, and when run twice. | `make test` (`-race -count=2 -shuffle=on`) |
@@ -262,7 +267,8 @@ When adding a new AWS resource type (e.g. `search/sg/` for Security Groups):
    ties them together: the cobra command, the engine, the values of its fixed-list flags, and its
    `InitFlags`/`InitViper`.
    Give the command at least 2 worked examples in its `Example` field, each after a `#` comment with
-   the question it answers (see `cmd/tgw.go`); keep them out of `Long`.
+   the question it answers (see `cmd/tgw.go`); keep them out of `Long`. Run `go generate ./cmd` to write
+   its page in `docs/commands/`.
    Add it to the `subcommands` list in `cmd/root.go`; nothing else names the command.
 4. Write tests covering: filter building, result parsing, sort validation, edge cases (nil fields, empty results).
    The `cmd` tests check every subcommand's engine on their own (`TestSubcommands_*`).

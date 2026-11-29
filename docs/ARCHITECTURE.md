@@ -75,6 +75,13 @@ sentences of the fields' doc comments, which the binary cannot read: `go generat
 `internal/fielddoc`, which parses the `search/` and `cleanup/` packages and writes them to
 `cmd/fielddocs_gen.go`. A test fails when that file is stale, so the help cannot drift from the code.
 
+**The command reference** (`docs/commands/`) is the `--help` of every command as Markdown pages:
+the description, usage, examples, flags, Fields, and links to the related commands, plus an index
+and the global flags. `cmd/docs.go` builds the pages from the command tree, with the same helpers
+as `--help` (`withoutTrailingExample`, `rowFields`); `go generate ./cmd` runs `internal/cmddoc`,
+after `internal/fielddoc`, to write them. A test fails when a page is stale, so a fix to a
+command's text changes `--help` and the docs together.
+
 **Filters** travel as `map[string][]string`, keyed by the AWS filter name. Each engine turns
 them into its AWS input in `getFilters`; engines with client-side filters (names, versions,
 tags, CloudFront, Cloud WAN) match the rows after the AWS call. The map is shared by every
@@ -128,6 +135,7 @@ outweighs this.
 | `internal/nesting/` | Checks the nesting depth of every function |
 | `internal/doclist/` | Checks this table and the package layout of `AGENTS.md` list every package |
 | `internal/fielddoc/` | `go generate ./cmd`: copies the row fields' doc comments into `cmd/fielddocs_gen.go` |
+| `internal/cmddoc/` | `go generate ./cmd`: writes the command reference in `docs/commands/` (`cmd.WriteDocs`) |
 
 `main.go` only calls `cmd.Execute()`.
 

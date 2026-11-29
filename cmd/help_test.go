@@ -101,7 +101,7 @@ func TestFlagUsages(t *testing.T) {
 // help text (#279).
 func TestFlagUsages_everyCommand(t *testing.T) {
 	resetCLI(t, nil)
-	for _, cmd := range append([]*cobra.Command{rootCmd}, documentedCommands(rootCmd)...) {
+	for _, cmd := range append([]*cobra.Command{rootCmd}, docCommands(rootCmd)...) {
 		usages := flagUsages(cmd.LocalFlags()) + flagUsages(cmd.InheritedFlags())
 		cmd.Flags().VisitAll(func(f *pflag.Flag) {
 			example, text, ok := trailingExample(f.Usage)

@@ -149,6 +149,10 @@ is given. Over `--profiles all` or `--regions all`, `--apply` also needs `--conf
 with globs, versions, tags of some services, the Cloud WAN and Direct Connect filters. Compare
 *AWS filter*.
 
+**Command reference.** The Markdown pages of `docs/commands/`, one per command, generated from the
+command tree by `go generate ./cmd` (`cmd/docs.go`, `internal/cmddoc`): the same text as `--help`.
+Never edited by hand.
+
 **Fields section.** The end of every command's `--help`: one line per field of the rows, with
 its JSON name, its table column (or "JSON only"), its sort field and the first sentence of its doc
 comment.

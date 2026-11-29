@@ -126,7 +126,7 @@ func skillText() (string, error) {
 func skillCommands(cmd *cobra.Command) string {
 	var lines []string
 	for _, c := range cmd.Commands() {
-		if c.Hidden || c.Name() == skillUse || c.Name() == "help" || c.Name() == "completion" {
+		if c.Hidden || c.Name() == skillUse || c.Name() == helpName || c.Name() == completionName {
 			continue
 		}
 		if c.Runnable() {
