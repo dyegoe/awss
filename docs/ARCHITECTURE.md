@@ -110,7 +110,7 @@ outweighs this.
 
 | Package | What it does |
 |---|---|
-| `cmd/` | Cobra commands and flags, each command's `subcommand` and engine, viper binding, `runSearch`, completion, `--stats`, the Fields section of `--help`, `awss skill` |
+| `cmd/` | Cobra commands and flags, each command's `subcommand` and engine, viper binding, `runSearch`, completion, `--stats`, the Fields section of `--help`, `awss skill`, the command reference (`docs.go`, written by `go generate ./cmd`) |
 | `common/` | The `Results` contract, `BaseResults` and `RowSet`, AWS config helpers, filter builders, output, row and sort helpers, matchers |
 | `search/` | The search runner: `Engine`, `Options` and the profiles × regions fan-out |
 | `search/ec2/` | EC2 instances; also `InstanceNames`, used by ebs and eni |
