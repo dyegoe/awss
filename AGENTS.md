@@ -71,6 +71,8 @@ internal/cmddoc/     — go generate ./cmd, after fielddoc: writes docs/commands
                        in cmd/docs.go): one Markdown page per command from its --help text, an index and the global
                        flags (a cmd test fails when a page is stale)
 scripts/             — coverage.awk: the per-package coverage and test-file check of make test
+docs/demo/           — the README GIF: seed.sh fills a local Moto server with fake accounts, demo.tape records it
+                       with VHS (docs/demo/README.md); run by hand, never in CI
 common/              — shared: Results interface, BaseResults and RowSet (results.go), AWS helpers, filter builders,
                        output formatting, reflection row helpers and Version sorting (rows.go), Matcher
                        (match.go), TagMatcher for client-side tag filters (tagmatch.go), utilities

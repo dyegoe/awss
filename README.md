@@ -2,7 +2,7 @@
 
 Search AWS resources across many accounts and regions at once.
 
-<!-- A GIF of real output goes here: #291 -->
+![awss searching three accounts in two regions, finding who has an IP, and printing JSON for jq](docs/demo/demo.gif)
 
 awss (AWS Search) runs one search per AWS profile and region, all in parallel, and prints the
 results as one table, or as JSON for `jq`. It answers questions such as *which instance has this
