@@ -1,6 +1,6 @@
 # Glossary
 
-The words used in the awss code, the README and the issues, in plain language. Each term has
+The words used in the awss code, the docs and the issues, in plain language. Each term has
 one meaning here. When the code or a doc uses a term in another sense, rename it or fix the
 definition, so it doesn't end up with two meanings.
 
@@ -70,7 +70,7 @@ route table at each edge.
 
 **Installed (awss cloudwan bgp).** Whether a BGP route made it into the route table: `yes` (the
 installed route points to its attachment), `no` (it points elsewhere), `none` (no route of the
-prefix is installed). See the README, Cloud WAN BGP routes.
+prefix is installed). See [`awss cloudwan bgp`](commands/cloudwan-bgp.md).
 
 **Match mode.** How a route must relate to a searched CIDR: `exact`, `subnet-of` (inside it),
 `supernet-of` (covering it), `longest` (the most specific covering route: the one traffic
@@ -148,6 +148,10 @@ is given. Over `--profiles all` or `--regions all`, `--apply` also needs `--conf
 **Client-side filter.** A filter awss matches on the results, because the AWS call cannot: names
 with globs, versions, tags of some services, the Cloud WAN and Direct Connect filters. Compare
 *AWS filter*.
+
+**Command reference.** The Markdown pages of `docs/commands/`, one per command, generated from the
+command tree by `go generate ./cmd` (`cmd/docs.go`, `internal/cmddoc`): the same text as `--help`.
+Never edited by hand.
 
 **Fields section.** The end of every command's `--help`: one line per field of the rows, with
 its JSON name, its table column (or "JSON only"), its sort field and the first sentence of its doc

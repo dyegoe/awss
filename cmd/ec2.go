@@ -71,13 +71,45 @@ You can use multiple values for each filter, separated by comma. Example: --name
 interfaces (primary or secondary). The range can be a subnet, a VPC CIDR block (primary or
 secondary) or any other range, larger or smaller than a subnet. Example: --cidrs 100.64.0.0/16
 
-You can use multiple filters at same time, for example:
-	awss ec2 -n '*' -t 'Key=Value1:Value2,Environment=Production' -T t2.micro,t2.small -z a,b -s running,stopped
+You can use multiple filters at the same time: they combine with AND.
 
 Use --all to search for all EC2 instances without any filter. This flag cannot be combined with other filters.
 
 (You can use the wildcard '*' to search for all values in a filter, except --cidrs)
+
+--cidrs also counts the secondary IPs of an interface; it takes no wildcard and no IPv6. In a VPC
+with the CIDR blocks 10.121.224.0/20 and 100.64.0.0/16, --cidrs 100.64.0.0/16 returns only the
+instances with an interface in the 100.64.0.0/16 subnets, not every instance of the VPC. The
+Private IP column still shows the primary interface's address; the ENIs column lists every one.
+Per profile and region, awss lists the subnets that overlap the range, searches the instances
+with an interface in them (in their VPCs instead when more than 200 subnets overlap), then keeps
+the instances with a private IP inside the range. If no subnet overlaps, the region reports an
+error and returns no instance.
+
+The output also lists the EBS volumes attached to each instance. EC2 has no creation time, so the
+JSON created is an estimate: the attach time of the primary network interface, attached at launch
+and never detached, else the attach time of the root volume, which changes if the root volume is
+replaced. launched is the last start: it changes on every stop and start.
 `,
+	Example: `  # Every instance of two profiles in three regions
+  awss ec2 --all --profiles default,dev --regions eu-central-1,us-east-1,sa-east-1
+
+  # The running web servers of production, with their Name and Environment tags
+  awss ec2 --names 'web-*' --tags Environment=prod --instance-states running \
+    --show-tags-keys Name,Environment
+
+  # Several values per filter and several filters: values are alternatives, filters combine with AND
+  awss ec2 --names '*' --tags 'Key=Value1:Value2,Environment=Production' \
+    --instance-types t2.micro,t2.small --availability-zones a,b --instance-states running,stopped
+
+  # The instance an EBS volume is attached to
+  awss ec2 --volume-ids vol-1234567890abcdef0
+
+  # The running instances with a private IP in a range: a subnet, a VPC CIDR block or any range
+  awss ec2 --cidrs 100.64.0.0/16 --instance-states running
+
+  # Every instance of every profile and region as JSON, with the run stats on stderr
+  awss ec2 --all --profiles all --regions all --output json --stats > instances.json`,
 	Args: cobra.NoArgs,
 	RunE: ec2RunE,
 }

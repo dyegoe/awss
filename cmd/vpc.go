@@ -66,14 +66,21 @@ Example: --ids vpc-1230456078901,vpc-1230456078902
 A CIDR matches when it is exactly one of the IPv4 CIDR blocks associated with the VPC,
 primary or secondary. Example: --cidrs 10.0.0.0/16
 
-You can use multiple filters at same time, for example:
-	awss vpc -n 'prod-*' -s available
+You can use multiple filters at the same time: they combine with AND.
 
 Use --all to search for all VPCs without any filter.
 This flag cannot be combined with other filters.
 
 (You can use the wildcard '*' to search for all values in a filter)
 `,
+	Example: `  # The VPC that owns a CIDR block, primary or secondary
+  awss vpc --cidrs 10.0.0.0/16
+
+  # The available VPCs named like prod-*
+  awss vpc --names 'prod-*' --states available
+
+  # The default VPCs of every profile and region
+  awss vpc --default true --profiles all --regions all`,
 	Args: cobra.NoArgs,
 	RunE: vpcRunE,
 }

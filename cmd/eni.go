@@ -62,13 +62,24 @@ Search for ENIs (Elastic Network Interfaces).
 ` + filtersHelp("ENIs", eniFilterFlags) + `
 You can use multiple values for each filter, separated by comma. Example: --ids eni-1230456078901,eni-1230456078902
 
-You can use multiple filters at same time, for example:
-	awss eni -I i-1230456078901,i-1230456078902 -z a,b
+You can use multiple filters at the same time: they combine with AND.
 
 Use --all to search for all ENIs without any filter. This flag cannot be combined with other filters.
 
 (You can use the wildcard '*' to search for all values in a filter)
+
+The Owner column names the account of each ENI, which tells the ENIs of other accounts apart in a
+shared VPC. The instance names of ENIs owned by another account stay empty: look them up with that
+account's profile. --no-instance-name skips the instance name lookup, for faster results.
 `,
+	Example: `  # The network interfaces of two instances, in two availability zones
+  awss eni --instance-ids i-1234567890abcdef0,i-0fedcba0987654321 --availability-zones a,b
+
+  # Which interface has this private IP, in every profile and region?
+  awss eni --private-ips 10.20.1.5 --profiles all --regions all
+
+  # Every interface, without the instance name lookup: faster
+  awss eni --all --no-instance-name`,
 	Args: cobra.NoArgs,
 	RunE: eniRunE,
 }

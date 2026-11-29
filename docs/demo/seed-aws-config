@@ -1,0 +1,29 @@
+# The AWS config seed.sh uses: fake accounts in a local Moto server (see README.md).
+# demo-base holds Moto's dummy keys; each profile assumes a role into its own account ID,
+# which is how Moto keeps the accounts apart. seed.sh then writes aws-config, with the
+# temporary keys of each role, for awss: the AWS SDK for Go would send the AssumeRole
+# call to AWS, not to the endpoint_url.
+
+[profile demo-base]
+aws_access_key_id = demo
+aws_secret_access_key = demo
+region = eu-west-1
+endpoint_url = http://127.0.0.1:5000
+
+[profile dev]
+role_arn = arn:aws:iam::111111111111:role/demo
+source_profile = demo-base
+region = eu-west-1
+endpoint_url = http://127.0.0.1:5000
+
+[profile prod]
+role_arn = arn:aws:iam::222222222222:role/demo
+source_profile = demo-base
+region = eu-west-1
+endpoint_url = http://127.0.0.1:5000
+
+[profile network]
+role_arn = arn:aws:iam::333333333333:role/demo
+source_profile = demo-base
+region = eu-west-1
+endpoint_url = http://127.0.0.1:5000

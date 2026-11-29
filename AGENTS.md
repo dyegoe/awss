@@ -67,7 +67,12 @@ internal/nesting/    — checks the nesting depth of every function (run by its 
 internal/doclist/    — checks this layout and docs/ARCHITECTURE.md list every package (run by its own test)
 internal/fielddoc/   — go generate ./cmd: copies the doc comments of the row fields into cmd/fielddocs_gen.go,
                        for the Fields section of --help (its test fails when the file is stale)
+internal/cmddoc/     — go generate ./cmd, after fielddoc: writes docs/commands/, the command reference (cmd.WriteDocs
+                       in cmd/docs.go): one Markdown page per command from its --help text, an index and the global
+                       flags (a cmd test fails when a page is stale)
 scripts/             — coverage.awk: the per-package coverage and test-file check of make test
+docs/demo/           — the README GIF: seed.sh fills a local Moto server with fake accounts, demo.tape records it
+                       with VHS (docs/demo/README.md); run by hand, never in CI
 common/              — shared: Results interface, BaseResults and RowSet (results.go), AWS helpers, filter builders,
                        output formatting, reflection row helpers and Version sorting (rows.go), Matcher
                        (match.go), TagMatcher for client-side tag filters (tagmatch.go), utilities
@@ -80,7 +85,8 @@ its name), to keep wide tables inside the terminal.
 A field with `hide:"empty"` as well as `header` has its column hidden when it is empty in every row: an opt-in
 column, such as one a flag fills, takes no width without the flag.
 The same tags, with the first sentence of each field's doc comment, make the Fields section at the end of every
-command's `--help`. After changing a row field or its comment, run `go generate ./cmd`.
+command's `--help`. After changing a row field or its comment, or a command's text, examples or flags, run `go generate ./cmd`: it also
+writes the command reference in `docs/commands/`.
 
 ---
 
@@ -141,6 +147,8 @@ reviewer and the author own it. **SHOULD** rules may be broken with a reason in 
 | Rule | Enforced by |
 |---|---|
 | Every row field has a doc comment, and `cmd/fielddocs_gen.go` is what `go generate ./cmd` writes now. | tests (`TestFieldsHelp` in `cmd`, `TestGenerate_repository` in `internal/fielddoc`) |
+| `docs/commands/` is what `go generate ./cmd` writes now: never edit a page by hand. | test (`TestWriteDocs_repository` in `cmd`) |
+| Every runnable command has at least 2 worked examples of itself in its `Example` field, each after a `#` comment that says what it answers; `Long` holds none; every example's flags exist. | tests (`TestSubcommands_examples*` in `cmd/examples_test.go`) |
 | Every package has tests and covers at least 80% of its statements. | `make test` (`scripts/coverage.awk`) |
 | Tests pass with the race detector, in any order, and when run twice. | `make test` (`-race -count=2 -shuffle=on`) |
 | Tests follow the naming and structure convention of Testing conventions. | `internal/testconv`, `thelper` |
@@ -156,7 +164,7 @@ reviewer and the author own it. **SHOULD** rules may be broken with a reason in 
 | A pull request title follows Conventional Commits: the squash merge makes it the commit on `main`. | `cz check` (CI `PR title`) |
 | Pull requests are squash-merged; agents open them and never merge. | repository settings, review |
 | A change to authentication, profiles or shared VPCs carries the exact `awss` commands for the real AWS check in its pull request (see Changes that need a real AWS check). | review |
-| A new flag, command, sort field or config key appears in `README.md`. | tests for commands, flags and sort fields (`cmd/docs_test.go`); review for config keys |
+| A new command has a line, with a link to its page, in the Commands table of `README.md`; a new config key appears in `docs/configuration.md`. Flags and sort fields are on the generated pages. | test for commands (`TestSubcommands_readmeLinks`); review for config keys |
 | Every package appears in the package layout above and in `docs/ARCHITECTURE.md`. | `internal/doclist` (`TestCheck_repository`) |
 | A change that moves, adds or removes a piece of the map updates `docs/ARCHITECTURE.md` in the same pull request. | review |
 | A pull request that introduces an AWS or project term (in code, `README.md` or the docs) defines it in `docs/GLOSSARY.md`, with one meaning per term. | review |
@@ -200,8 +208,9 @@ pull request that closes it (`Closes #N`); never commit straight to `main`. Hist
   GoReleaser version is pinned in both workflows. Try it locally with
   `goreleaser release --snapshot --clean`.
 - Before the maintainer merges the release-please PR, an agent runs a drift audit: it reads the
-  changes since the last release against `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`,
-  `docs/GLOSSARY.md` and the code comments they touch, and opens one issue per statement that is
+  changes since the last release against `README.md`, `AGENTS.md`, `docs/configuration.md`,
+  `docs/usage.md`, `docs/ARCHITECTURE.md`, `docs/GLOSSARY.md`, the help text of the commands and
+  the code comments they touch, and opens one issue per statement that is
   no longer true. The tests catch the lists (commands, flags, sort fields, packages); this audit
   is for the sentences. It is done by hand for now; it is automated only once it proves it finds
   real drift.
@@ -260,12 +269,17 @@ When adding a new AWS resource type (e.g. `search/sg/` for Security Groups):
    `AccountNames: true` when the rows have an Owner column), and one `<resource>Subcommand` that
    ties them together: the cobra command, the engine, the values of its fixed-list flags, and its
    `InitFlags`/`InitViper`.
+   Give the command at least 2 worked examples in its `Example` field, each after a `#` comment with
+   the question it answers (see `cmd/tgw.go`); keep them out of `Long`. Run `go generate ./cmd` to write
+   its page in `docs/commands/`.
    Add it to the `subcommands` list in `cmd/root.go`; nothing else names the command.
 4. Write tests covering: filter building, result parsing, sort validation, edge cases (nil fields, empty results).
    The `cmd` tests check every subcommand's engine on their own (`TestSubcommands_*`).
-5. Update `README.md` with the new subcommand, its filters, sort fields, and any additional flags,
-   and add the package to the package layout above and to `docs/ARCHITECTURE.md` (both checked by
-   tests).
+5. Add the command to the Commands table of `README.md`, with a link to its page in
+   `docs/commands/` (checked by a test); its flags, sort fields and Fields are on that generated
+   page. Add its config keys to `docs/configuration.md` and its IAM actions to the permissions
+   table there. Add the package to the package layout above and to `docs/ARCHITECTURE.md` (both
+   checked by tests).
 
 ---
 

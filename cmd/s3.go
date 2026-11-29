@@ -54,18 +54,27 @@ var s3Cmd = &cobra.Command{
 Search for S3 buckets.
 Buckets are listed per region, so use --regions all to search every region.
 
-You can search buckets by name using glob patterns ('*' matches anything, '?' one character):
-	awss s3 -n 'prod-*,*-logs'
-
+You can search buckets by name using glob patterns ('*' matches anything, '?' one character).
 Use --regex to treat the patterns as Go regular expressions instead. It is a switch, the
-patterns still go in --names:
-	awss s3 -n '^prod-.*-(logs|backups)$' --regex
+patterns still go in --names.
 
 Use --all to list all buckets without any filter. This flag cannot be combined with --names.
 
 Bucket tags need one API call per bucket, so they are fetched only with --show-tags or
 --show-tags-keys (also for JSON output).
+
+S3 has no name filter, so awss matches the names on the results. Globs are anchored: 'prod-*'
+matches prod-logs but not my-prod-logs; use --regex with prod- for a substring match. A bucket
+whose tags cannot be read still shows up, with the error listed above its table.
 `,
+	Example: `  # Buckets named like prod-* or *-logs, in every region
+  awss s3 --names 'prod-*,*-logs' --regions all
+
+  # Buckets whose name contains "logs" or "backup", as a regular expression
+  awss s3 --names 'logs|backup' --regex
+
+  # Buckets named prod-...-logs or prod-...-backups
+  awss s3 --names '^prod-.*-(logs|backups)$' --regex`,
 	Args: cobra.NoArgs,
 	RunE: s3RunE,
 }

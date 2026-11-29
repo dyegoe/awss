@@ -84,12 +84,22 @@ Every filter is matched by awss on the results.
                        supernet-of  allowed prefixes covering the CIDR: those that carry it
   --associated-types core-network, transit-gateway or virtual-private-gateway.
 
-Is 10.20.1.5 advertised to the data centres, and by which gateway and association?
-	awss dx gateways --profile network --cidrs 10.20.1.5 --match supernet-of
+An association without allowed prefixes, and a gateway without associations, is one row with
+those columns empty; --cidrs and the association filters leave them out. The search runs in the
+region of the profile, us-east-1 when it names none. AWS lists the associations and the VIFs of
+one gateway per call, so it makes two calls per gateway.
 
-The gateways attached to Cloud WAN, and their VIFs:
-	awss dx gateways --profile network --associated-types core-network
+Rows equal on the sort field stay grouped by gateway and association, the prefixes in address
+order.
 `,
+	Example: `  # Is 10.20.1.5 advertised to the data centres, and by which gateway and association?
+  awss dx gateways --profile network --cidrs 10.20.1.5 --match supernet-of
+
+  # The gateways attached to Cloud WAN, and their VIFs
+  awss dx gateways --profile network --associated-types core-network
+
+  # Everything one transit gateway advertises over Direct Connect, in address order
+  awss dx gateways --profile network --associated-ids tgw-0123456789abcdef0 --sort prefix`,
 	Args: cobra.NoArgs,
 	RunE: dxGatewaysRunE,
 }

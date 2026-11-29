@@ -154,12 +154,40 @@ nfg:<name>), at every edge location. One row per route destination.
 A route to a Transit Gateway route table (tgw) ends there: find the VPC behind it with
 awss tgw routes --route-table-ids <the Target ID> in the region of the edge.
 
-Is the data centre prefix 10.50.0.0/16 learned over Direct Connect in every segment?
-	awss cloudwan routes --profile network --cidrs 10.50.0.0/16 --target-types direct-connect-gateway
+Target Segment is the segment of the attachment the route points to: for a route shared from
+another segment, the segment it came from, such as a Direct Connect route in dev whose gateway is
+in sharedsvc. AWS returns only the attachment, type and resource of a route destination, so the
+attachment name, segment, owner and edges come from the attachments of the core network.
 
-Which route does traffic to 10.20.1.5 take in the prod segment at eu-west-1?
-	awss cloudwan routes --profile network --cidrs 10.20.1.5 --match longest -s prod -e eu-west-1
+It shows the routes Cloud WAN installed, after its routing policies. A prefix the data centre
+advertised but a policy dropped is not there: look for it with awss cloudwan bgp.
+
+Run it with a profile of the account that owns the core network, usually the network account: an
+account the core network is shared with gets AccessDenied, once per core network. The result set
+shows the region global.
+
+Calls: one GetNetworkRoutes call per route table (each segment and each network function group, at
+each edge location), per CIDR and per match mode (any is three), at most 5 at once. AWS has no
+call that reads several route tables, and does not document how several match fields of one call
+combine, so awss sends one each. --segments, --edges and --match cut the calls. --types and
+--states are filtered by AWS, --target-types by awss.
+
+--sort cidr sorts by address (10.2.0.0/16 before 10.100.0.0/16, a supernet before its subnets),
+and rows equal on the sort field stay in route table order: segment, edge, CIDR.
 `,
+	Example: `  # Is the data centre prefix 10.50.0.0/16 learned over Direct Connect, and in which segments and
+  # edges?
+  awss cloudwan routes --profile network --cidrs 10.50.0.0/16 --target-types direct-connect-gateway
+
+  # Which route does traffic to 10.20.1.5 take in the prod segment at eu-west-1?
+  awss cloudwan routes --profile network --cidrs 10.20.1.5 --match longest --segments prod \
+    --edges eu-west-1
+
+  # Every route of the prod segment, by CIDR
+  awss cloudwan routes --profile network --segments prod --sort cidr
+
+  # The blackholes of every route table
+  awss cloudwan routes --profile network --states blackhole`,
 	Args: cobra.NoArgs,
 	RunE: cloudwanRoutesRunE,
 }
@@ -184,15 +212,55 @@ A prefix in neither command was never advertised. Network function groups have n
   --asns             keep the routes whose AS path has any of these AS numbers.
   --installed        keep the routes with these Installed values.
 
-What does the data centre advertise over Direct Connect to the prod segment?
-	awss cloudwan bgp --profile network -s prod --next-hop-types dx
+How Installed is decided: AWS has no installed flag on a BGP route, so awss compares two calls for
+each segment and edge location, with the same CIDR and match. ListCoreNetworkRoutingInformation
+gives the BGP routes, every path learned for a prefix: these are the rows. GetNetworkRoutes gives
+the routes installed in the route table, as cloudwan routes shows them. For example,
+10.120.0.0/16 learned over two Direct Connect attachments A and B and installed through A: the
+path through A is yes, the path through B is no.
+  Attachments, not paths   AWS names only the attachment of an installed route, so every path
+                           through it (two VPN tunnels, two Connect peers, two AS paths over one
+                           Direct Connect gateway) is yes: awss does not guess the BGP winner.
+  Any installed route      the type and state of the installed route are not checked: a static
+                           route to the attachment of a BGP path makes that path yes.
+  ECMP                     an installed route with several attachments makes the path through
+                           each of them yes.
+  Exact prefix             a BGP prefix covered only by a shorter installed route (a summary
+                           10.0.0.0/8), or installed only through a prefix list route, is none.
+                           With --match longest, the most specific BGP prefix can be none while
+                           traffic takes a shorter route: cloudwan routes --match longest shows it.
+  No attachment            an installed route of the prefix that points to no attachment, such as
+                           a static blackhole, makes every path of the prefix no.
+  Every next hop counts    --next-hop-types filters the rows, not the installed routes: a prefix
+                           installed through a VPC makes a Direct Connect path of it no.
+When GetNetworkRoutes fails, the BGP routes of that segment and edge are not shown, and the error
+is in the result set.
 
-What does the data centre advertise that never reaches the prod route table?
-	awss cloudwan bgp --profile network -s prod --installed none
+Every candidate path is a row, so a prefix advertised over several attachments has one row per
+path, and a segment can have many more rows here than in cloudwan routes. VPC routes have no AS
+path, local preference or MED. Narrow it with --cidrs, --next-hop-types or --asns.
 
-Did the prefix 10.50.0.0/16 arrive, and with which AS path?
-	awss cloudwan bgp --profile network --cidrs 10.50.0.0/16
+Calls: one ListCoreNetworkRoutingInformation call per segment, edge location, CIDR and match mode,
+at most 5 at once, and one GetNetworkRoutes call with the same match (skipped when there is no BGP
+route). longest reads every route of the segment and awss picks the most specific one.
+--next-hop-types, --communities, --asns and --installed are filtered by awss. Run it with the
+network account profile, as cloudwan routes.
+
+--sort installed sorts yes, no, then none. Rows equal on the sort field stay in route table
+order: segment, edge, prefix by address, the installed path first.
 `,
+	Example: `  # What does the data centre advertise over Direct Connect to the prod segment?
+  awss cloudwan bgp --profile network --segments prod --next-hop-types dx
+
+  # What does the data centre advertise that never reaches the prod route table?
+  awss cloudwan bgp --profile network --segments prod --installed none
+
+  # Did 10.50.0.0/16 arrive, and with which AS path? Then: is it installed?
+  awss cloudwan bgp --profile network --cidrs 10.50.0.0/16
+  awss cloudwan routes --profile network --cidrs 10.50.0.0/16
+
+  # The routes originated by the data centre AS 65010
+  awss cloudwan bgp --profile network --asns 65010`,
 	Args: cobra.NoArgs,
 	RunE: cloudwanBGPRunE,
 }
@@ -209,9 +277,18 @@ Every filter is matched by awss on the results. --names, --segments and --edges 
 Direct Connect gateway spans several edge locations and matches when any of them does.
 The Owner column names the accounts with the accounts map of the config file or --org-profile.
 
-The Direct Connect gateways and the segments they are in:
-	awss cloudwan attachments --profile network --types direct-connect-gateway
+ListAttachments filters on one value at most, so awss lists every attachment of the core network
+and matches the filters on the results; they combine with AND. Resource is the ID of the attached
+resource, from its ARN. Run it with the network account profile, as cloudwan routes.
 `,
+	Example: `  # The Direct Connect gateways, and the segments and edges they serve
+  awss cloudwan attachments --profile network --types direct-connect-gateway
+
+  # What is attached to the prod segment, with the account names of the organization
+  awss cloudwan attachments --profile network --segments prod --org-profile org-management
+
+  # The attachments waiting for acceptance, or failed
+  awss cloudwan attachments --profile network --states pending-attachment-acceptance,failed`,
 	Args: cobra.NoArgs,
 	RunE: cloudwanAttachmentsRunE,
 }

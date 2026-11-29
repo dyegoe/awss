@@ -60,9 +60,15 @@ harness (Claude Code, GitHub Copilot, Antigravity...) how to use awss. It matche
 its list of commands is built from the command tree.
 
 --dir writes it to <dir>/awss/SKILL.md instead, replacing an older copy. Point it at the skills
-folder of your harness; see the README for the folders.`,
-	Example: `  awss skill
-  awss skill --dir ~/.claude/skills`,
+folder of your harness: the examples show the folders.`,
+	Example: `  # Print the skill
+  awss skill
+
+  # Install it for Claude Code (GitHub Copilot reads this folder too)
+  awss skill --dir ~/.claude/skills
+
+  # Install it for Antigravity
+  awss skill --dir ~/.gemini/config/skills`,
 	Args: cobra.NoArgs,
 	// The skill needs no config file, profile or region: skip the checks of the root command.
 	PersistentPreRunE: func(*cobra.Command, []string) error { return nil },
@@ -120,7 +126,7 @@ func skillText() (string, error) {
 func skillCommands(cmd *cobra.Command) string {
 	var lines []string
 	for _, c := range cmd.Commands() {
-		if c.Hidden || c.Name() == skillUse || c.Name() == "help" || c.Name() == "completion" {
+		if c.Hidden || c.Name() == skillUse || c.Name() == helpName || c.Name() == completionName {
 			continue
 		}
 		if c.Runnable() {
